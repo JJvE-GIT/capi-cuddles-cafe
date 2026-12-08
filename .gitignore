@@ -1,0 +1,15 @@
+# oude kopieën van voor git; blijven lokaal op schijf
+_backup/
+
+# persoonlijke Claude-instellingen
+.claude/settings.local.json
+
+# systeem- en editorbestanden
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
+*.log
+tools/out/

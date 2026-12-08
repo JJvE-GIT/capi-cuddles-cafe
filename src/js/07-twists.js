@@ -1,0 +1,21 @@
+/* ---- Day & Night en Steam Bath ----
+   Day & Night: G.reg2 is de nachtkaart, G.m de kaart die je nu ziet (0 dag, 1 nacht). Capy's en kruisjes horen bij allebei.
+   Steam Bath: G.hid[x]=1 zolang de kleur van cel x onder de stoom ligt; elk compleet paar blaast stoom weg. */
+const viewReg=()=>G.m?G.reg2:G.reg;
+const SUNI=`<svg viewBox="0 0 24 24" class="ski" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FFBE1A"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="#FFBE1A" stroke-width="2.500" stroke-linecap="round"/></svg>`,MOONI=`<svg viewBox="0 0 24 24" class="ski" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z" fill="#8C9DF5"/></svg>`;
+function recolor(){const b=$("#board");if(!b)return;const R=viewReg();b.classList.toggle("night",!!G.m);b.querySelectorAll(".cell").forEach(el=>{el.dataset.r=R[+el.dataset.i]%G.n});CAFE.skin()}
+function setSky(m,sound){if(!G||!G.reg2||G.m===m)return;G.m=m;$$(".rglow,.rhl").forEach(c=>c.classList.remove("rglow","rhl"));if(sound&&!S.calm)$("#board").animate([{transform:"none"},{transform:"scaleX(.04) translateY(-14px)"},{transform:"none"}],{duration:280,easing:"ease-in-out"});setTimeout(()=>{if(G)recolor()},sound&&!S.calm?140:0);CAFE.sky(m);paintSky();if(sound){tone(m?392:784,.12,"sine",.06);tone(m?294:1047,.16,"sine",.05,.08);hap(6)}if(G.tut===null)persist()}
+const skyHTML=()=>G.reg2?`<div class="skyb" id="skyb" role="group" aria-label="Day or night colors">${["Day","Night"].map((t,m)=>`<button data-sky="${m}"><span class="skt"></span>${m?MOONI:SUNI}<b>${t}</b></button>`).join("")}</div>`:"";
+function paintSky(){const s=$("#skyb");if(!s)return;const{n,cells}=G;s.querySelectorAll("[data-sky]").forEach((b,m)=>{b.setAttribute("aria-pressed",m===G.m);b.querySelector(".skt").innerHTML=`<svg viewBox="0 0 ${n} ${n}" aria-hidden="true">${(m?G.reg2:G.reg).map((v,x)=>`<rect x="${x%n}" y="${x/n|0}" width="1.020" height="1.020" fill="var(--${m?"n":"r"}${v})"/>${cells[x]===2?`<circle cx="${x%n+.5}" cy="${(x/n|0)+.5}" r=".36" fill="#6B3E1E" stroke="#fff" stroke-width=".12"/>`:""}`).join("")}</svg>`})}
+/* laat stoom optrekken: list is [cel, afstand] */
+function liftFog(list){if(!list.length)return;sfx.steam();pairLift(list);list.forEach(([x,d])=>{const c=$(`.cell[data-i="${x}"]`),f=c&&c.querySelector(".fog");if(c)c.classList.remove("fogged");if(f){f.style.transitionDelay=d*75+"ms";f.classList.add("gone");setTimeout(()=>f.remove(),900)}});recolor()}
+const CLOUD=`<path d="M10 92c-11-2-10-19 3-19 1-13 21-16 27-4 12-5 22 5 18 15 9 1 8 9 3 9z"/>`;
+
+/* ---- Sushi Roll: de bovenste rij zit vast aan de onderste ----
+   G.rl is hoeveel rijen het bord is doorgerold. Cellen houden hun nummer; alleen waar ze staan verandert. */
+const vis=(x,g=G)=>{const p=x%g.NN;return g.rl?(p+g.rl*g.n)%g.NN:p},unvis=p=>G.rl?(p-G.rl*G.n+G.NN)%G.NN:p;
+const seamHTML=()=>G.C.round?[1,-1].map((d,k)=>`<div class="seam s${k}" data-roll="${d}" aria-hidden="true">${"<i></i>".repeat(G.n)}</div>`).join(""):"";
+function paintSeam(){if(!G.C.round)return;const{n,NN,cells}=G;$$(".seam").forEach((s,k)=>[...s.children].forEach((el,c)=>{const i=unvis(k?c:NN-n+c),v=cells[i],w=["","x","capy","wrong"][v]||"";if(el.dataset.v!==w){el.dataset.v=w;el.innerHTML=v===2?capyHead(faceFor(i)):v===1||v===3?XSVG:""}}))}
+const rollI=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d>0?"M12 4v15M5.500 13l6.500 6.500 6.500-6.500":"M12 20V5M5.500 11L12 4.500l6.500 6.500"}" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const rollB=d=>G.C.round?`<button class="rolb" data-roll="${d}" aria-label="Roll the board ${d<0?"up":"down"}">${rollI(d)}<span>Roll</span></button>`:"";
+function rollBy(d){const b=$("#board");if(!b||!G||!G.C.round||G.anim||G.over)return;const n=G.n;G.rl=(G.rl+d+n)%n;G.hearts=new Set();lastTap.i=-1;if(TK.w)talkEnd();b.innerHTML=boardCells();CAFE.skin();b.classList.add("rolled");if(!S.calm)b.animate([{transform:`translateY(${-d*b.clientWidth/n}px)`},{transform:"none"}],{duration:190,easing:"cubic-bezier(.3,.7,.3,1)"});tone(d>0?330:392,.07,"triangle",.07);tone(d>0?262:494,.06,"triangle",.05,.05);hap(7);paint();setTimeout(()=>b.classList.remove("rolled"),260);persist()}
