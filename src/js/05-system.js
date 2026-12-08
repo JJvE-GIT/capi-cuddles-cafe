@@ -12,7 +12,7 @@ function codeLoad(pre){dlg.className="sheet";dlg.innerHTML=`<div class="grab"></
 async function codeApply(){const v=$("#codein").value;try{const o=await readCode(v);S=Object.assign(fresh(),migrate(o));S.lvSeen=S.lvSeen||cafeLv();save();dlg.close();dlg.className="";G=null;tab="cafe";sub=null;render();toast(`Welcome back! Your progress is loaded: café level ${cafeLv()}.`);if(/^#(herstel|restore)=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}catch(e){toast("That code doesn’t work. Check that you copied all of it.")}}
 if(/^#(herstel|restore)=/.test(location.hash))setTimeout(()=>codeLoad(decodeURIComponent(location.hash.replace(/^#\w+=/,""))),900);
 /* ---- About ---- */
-const VERSION="1.0",BUILD="December 2026";
+const VERSION="1.0.1",BUILD="December 2026";
 function aboutSheet(){const st=totalStars(),pz=doneCount();
  dlg.className="sheet";dlg.innerHTML=`<div class="grab"></div><div class="about">${capyFace(CAPYS[0],"ablogo")}<h2>Capi Café</h2><p class="abv">Version ${VERSION} · ${BUILD}</p><p>A cozy logic puzzle about buddies: every capybara gets someone to cuddle. Every board has exactly one solution, and you never have to guess.</p><p class="abs">${plur(pz,"puzzle")} solved · ${plur(st,"star")} · ${plur(owned().length,"guest")}</p><p class="abt">Thank you for playing. Your guests are already waiting.</p></div><button class="btn" data-act="close">Back to the café</button>`;if(!dlg.open)dlg.showModal()}
 /* ---- Volume ---- */
