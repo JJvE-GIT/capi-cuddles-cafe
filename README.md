@@ -1,4 +1,4 @@
-# Capi Café 3.0
+# Capi Café 1.0
 
 Elke puzzel is een bestelling: los het bord op, maak het gerecht af en geef het aan je gasten. Cuddles (twee capy's per kleur) is de basis, de andere zes gerechten zijn Cuddles met een draai. De nieuwste is Sushi Roll: daar zit de bovenste rij vast aan de onderste.
 

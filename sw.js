@@ -1,4 +1,4 @@
-const V="capi-cuddles-v3.0.1";
+const V="capi-cuddles-release-1.0";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("capi-cuddles-")&&k!==V&&k!=="capi-fonts").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
