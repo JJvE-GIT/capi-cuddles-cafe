@@ -456,3 +456,7 @@ dialog.lksheet::backdrop{background:transparent;animation:none}dialog.lksheet{ma
 @media (max-width:350px){#menu{width:calc(100% - 14px);gap:6px}.dsh{padding:4px 2px 6px;letter-spacing:-.02em}.g-mid h2{font-size:14px;letter-spacing:-.02em}#act button.big,#act button.big.long{font-size:17px;padding:0 16px}}
 @media (max-width:350px){.dsh{font-size:11.800px;grid-template-columns:100%}}
 .seg.wide.bgr button{font-size:15px;padding:0 2px;min-width:0}.bgr button:disabled{opacity:.4}.setdlg h2{-webkit-user-select:none;user-select:none;touch-action:manipulation}.setdlg h2+.sbox{margin-top:10px}
+/* Growing Bath: het bad schuift open */
+.growlay{position:absolute;z-index:5;pointer-events:none}
+.growpc{position:absolute!important;inset:0;margin:0!important;width:100%!important;height:100%;transform-origin:50% 50%;will-change:transform}
+.growpc .heart{display:none}

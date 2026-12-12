@@ -13,8 +13,22 @@ function growNext(){const run=GROEI[G.run],next=run[G.stage+1],n=G.n;G.over=true
  const keep=new Set(next.gc),mv=x=>{const r=x/n|0,c=x%n;return(r+(r>=next.ir))*next.n+c+(c>=next.ic)},b=$("#board");sfx.ding();hap([15,30,15]);CAFE.react("yay");
  $("#coach").textContent="The dough is rising!";
  G.sol.forEach(x=>{if(!keep.has(mv(x))){const el=$(`.cell[data-i="${x}"]`);el&&el.classList.add("leave")}});$$(".heart").forEach(h=>h.remove());
- if(!S.calm)setTimeout(()=>b.isConnected&&b.animate([{transform:"none"},{transform:"scale(1.05,.97)"},{transform:"scale(1.02,1.07)"},{transform:"scale(1.1)"}],{duration:650,easing:"ease-in-out",fill:"forwards"}),550);
- const g0=G;setTimeout(()=>{if(G!==g0)return;GC={time:G.time,mistakes:G.mistakes,hints:G.hints,duo:G.duo};const idx=G.idx+1;delete S.part[G.pk];start(next,"groei",idx);sfx.harvest()},1250)}
+ if(!S.calm)setTimeout(()=>b.isConnected&&b.animate([{transform:"none"},{transform:"scale(1.04,.97)"},{transform:"scale(.99,1.03)"},{transform:"none"}],{duration:420,easing:"ease-in-out"}),520);
+ const g0=G;setTimeout(()=>{if(G!==g0)return;GC={time:G.time,mistakes:G.mistakes,hints:G.hints,duo:G.duo};const idx=G.idx+1;delete S.part[G.pk];start(next,"groei",idx);sfx.harvest();if(!S.calm)growAnim(next)},1000)}
+/* het nieuwe bad schuift open: vier stukken van het nieuwe bord liggen eerst tegen elkaar (zo groot als het oude bad),
+   dan schuiven ze uit elkaar en komen de nieuwe rij en kolom ertussen tevoorschijn, terwijl het geheel krimpt tot het past */
+function growAnim(l){const b=$("#board");if(!b)return;const m=l.n,n=m-1,u=100/m,ir=l.ir,ic=l.ic,y0=ir*u,y1=(ir+1)*u,x0=ic*u,x1=(ic+1)*u,k=m/n,T=1100,E="cubic-bezier(.45,0,.2,1)";
+ const lay=document.createElement("div");lay.className="growlay";lay.setAttribute("aria-hidden","true");b.parentNode.appendChild(lay);
+ Object.assign(lay.style,{left:b.offsetLeft+"px",top:b.offsetTop+"px",width:b.offsetWidth+"px",height:b.offsetHeight+"px"}); /* offset*: de echte maat, ook als het scherm nog in beeld schuift */
+ const piece=(clip,dx,dy)=>{const c=b.cloneNode(true);c.removeAttribute("id");c.removeAttribute("role");c.classList.add("growpc");c.style.clipPath=clip;lay.appendChild(c);
+  return c.animate([{transform:`scale(${k}) translate(${dx}%,${dy}%)`},{transform:"none"}],{duration:T,easing:E,fill:"both"})};
+ const h=u/2,A=[];
+ A.push(piece(`polygon(0 0,${x0}% 0,${x0}% ${y0}%,0 ${y0}%)`,h,h),piece(`polygon(${x1}% 0,100% 0,100% ${y0}%,${x1}% ${y0}%)`,-h,h),piece(`polygon(0 ${y1}%,${x0}% ${y1}%,${x0}% 100%,0 100%)`,h,-h),piece(`polygon(${x1}% ${y1}%,100% ${y1}%,100% 100%,${x1}% 100%)`,-h,-h));
+ /* de nieuwe rij en kolom: groeien mee open en kleuren in */
+ const c=b.cloneNode(true);c.removeAttribute("id");c.removeAttribute("role");c.classList.add("growpc");c.style.clipPath=`polygon(0 ${y0}%,${x0}% ${y0}%,${x0}% 0,${x1}% 0,${x1}% ${y0}%,100% ${y0}%,100% ${y1}%,${x1}% ${y1}%,${x1}% 100%,${x0}% 100%,${x0}% ${y1}%,0 ${y1}%)`;lay.prepend(c);
+ A.push(c.animate([{transform:`scale(${k})`,opacity:0,filter:"brightness(1.6)"},{opacity:.6,offset:.45},{transform:"none",opacity:1,filter:"none"}],{duration:T,easing:E,fill:"both"}));
+ b.style.visibility="hidden";const g0=G;
+ Promise.all(A.map(a=>a.finished)).catch(()=>{}).then(()=>{lay.remove();b.style.visibility="";if(G===g0)b.animate([{filter:"brightness(1.12)"},{filter:"none"}],{duration:380})})}
 /* ---- Voorraad voor Zen en Rush Orders: steeds het volgende bord. Is de voorraad op, dan gespiegeld en met andere kleuren opnieuw. ---- */
 function flipBoard(l,h,v,c){if(l.name)v=0;const n=l.n,at=(y,x)=>(v?n-1-y:y)*n+(h?n-1-x:x),K=q=>q.toString(36);let r="",s="";for(let y=0;y<n;y++){for(let x=0;x<n;x++){const a=l.r[at(y,x)];r+=a==="x"?a:K((num(a)+c)%n)}const o=(v?n-1-y:y)*2;s+=[num(l.s[o]),num(l.s[o+1])].map(q=>h?n-1-q:q).sort((a,b)=>a-b).map(K).join("")}
  const f={...l,r,s};const map=(q,g)=>[...q].map((_,i)=>g(q[at(i/n|0,i%n)])).join("");if(l.m)f.m=map(l.m,a=>a);if(l.r2)f.r2=map(l.r2,a=>K((num(a)+c)%n));if(l.gc)f.gc=l.gc.map(i=>at(i/n|0,i%n)).sort((a,b)=>a-b);return f}

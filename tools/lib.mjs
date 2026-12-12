@@ -219,10 +219,15 @@ export function growRun(sizes, hi) {
         const ir = (rnd() * (n + 1)) | 0, ic = (rnd() * (n + 1)) | 0, mv = (x) => { const r = (x / n) | 0, c = x % n; return (r + (r >= ir ? 1 : 0)) * m + c + (c >= ic ? 1 : 0); };
         const adj = (x, y) => Math.abs(((x / m) | 0) - ((y / m) | 0)) <= 1 && Math.abs((x % m) - (y % m)) <= 1;
         const L = stretch(n, reg, ir, ic), line = (x) => ((x / m) | 0) === ir || x % m === ic;
-        const can = pairs.map((p, i) => [i, p.map(mv)]).filter(([, [x, y]]) => adj(x, y)), keep = shuf(can).slice(0, 2 + ((rnd() * 3) | 0)); if (keep.length < 2) continue;
+        /* blijven zitten: paren in een klein vlak (daar kunnen ze toch nergens anders heen) en een paar willekeurige; er blijven minstens 4 paren over om te leggen */
+        const size = new Array(n).fill(0); for (let x = 0; x < m * m; x++) size[L[x]]++;
+        const can = pairs.map((p, i) => [i, p.map(mv)]).filter(([i, [x, y]]) => adj(x, y) && L[x] === i && L[y] === i), small = can.filter(([i]) => size[i] <= 4);
+        const keep = [...small, ...shuf(can.filter((q) => !small.includes(q)))].slice(0, Math.min(m - 4, Math.max(small.length, 2 + ((rnd() * 3) | 0)))); if (keep.length < 2) continue;
         const gc = keep.flatMap(([, p]) => p), mask = new Uint8Array(m * m); for (let x = 0; x < m * m; x++) if (!gc.includes(x) && gc.some((y) => adj(x, y))) mask[x] = 1;
         const sol = placement(m, mask, { must: gc, cap: 20000 }); if (!sol) continue;
-        const kept = new Set(keep.map(([i]) => i)), all = pairsOf(m, sol), free = all.filter((p) => !gc.includes(p[0]));
+        /* een paar dat toevallig weer op precies dezelfde plek ligt, blijft ook gewoon zitten */
+        const all = pairsOf(m, sol); for (const [i, q] of pairs.map((p, i) => [i, p.map(mv)])) if (!keep.some(([k]) => k === i) && L[q[0]] === i && L[q[1]] === i && all.some((p) => p.includes(q[0]) && p.includes(q[1])) && keep.length < m - 4) { keep.push([i, q]); gc.push(...q); }
+        const kept = new Set(keep.map(([i]) => i)), free = all.filter((p) => !gc.includes(p[0]));
         const own = matchPairs([...Array(n).keys()].filter((c) => !kept.has(c)), free, L); if (!own) continue;
         const np = new Array(m).fill(null); keep.forEach(([i, q]) => { np[i] = all.find((p) => q.includes(p[0])); }); own.forEach((i, c) => { np[c] = free[i]; });
         np[n] = free.find((_, i) => ![...own.values()].includes(i)); if (np.includes(undefined) || np.includes(null)) continue;
