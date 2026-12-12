@@ -64,7 +64,7 @@ function start(l,mode,idx){
  G={l,n,F,k,shape,name:l.name,C:pairCtx(n,reg,F,reg2,hid,!!l.o),rl:c&&c.rl||0,reg2,m:c&&reg2&&c.m||0,hearts:new Set(),NN,N,fl:c&&c.fl||0,reg,sol,hid,steam:!!l.m,mode,idx,pk,duo,fresh:!c,cells:reg.map(v=>v<0?4:0),hist:[],redo:[],hints:c?c.hints:0,mistakes:c?c.mistakes:0,time:c?c.time:0,combo:0,over:false,tut:null,A:new Set()};
  /* wie zit waar: van elk paar is het eerste vakje de ene gast en het maatje de andere */
  sol.forEach(x=>{const y=G.C.nb[x].find(q=>sol.includes(q));if(!(y<x))G.A.add(x)});
- if(l.gc)pairSeat(l.gc);G.init=G.cells.slice();if(c)G.cells=c.cells.slice();
+ if(l.gc)pairSeat(l.gc,l.ir??-1,l.ic??-1);G.init=G.cells.slice();if(c)G.cells=c.cells.slice();
  if(G.steam)G.cells.forEach((v,i)=>{if(v===2)pairLift(pairClear(i))});
  if(mode==="groei"){G.run=ri;G.stage=idx%10;if(GC){G.time=GC.time;G.mistakes=GC.mistakes;G.hints=GC.hints}}GC=null;
  if(!c&&mode==="level"&&!S.tut)kTutInit();

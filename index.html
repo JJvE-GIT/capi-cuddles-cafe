@@ -1437,7 +1437,8 @@ function pairLift(list){list.forEach(([x])=>{G.hid[x]=0});if(list.length)G.C=pai
 /* namen van de kleuren --r0.. en JAM */
 const CADJ=["red","yellow","green","blue","cream","purple","orange","mint","pink","brown","teal","lime"],CPRED=CADJ;
 /* Paren die al zitten als het bord begint: hun geblokkeerde cellen krijgen meteen een X. */
-function pairSeat(gc){gc.forEach(x=>{G.cells[x]=2});pairBlocked().forEach(x=>{if(G.cells[x]===0)G.cells[x]=1})}
+/* de blijvende paren zitten al; vakjes die daardoor dicht zijn krijgen een kruis, behalve in de nieuwe rij en kolom van een groeiend bad: die vul je zelf */
+function pairSeat(gc,ir=-1,ic=-1){gc.forEach(x=>{G.cells[x]=2});pairBlocked().forEach(x=>{const p=x%G.NN;if(G.cells[x]===0&&(p/G.n|0)!==ir&&p%G.n!==ic)G.cells[x]=1})}
 /* wie er met je meedenkt: de eerste gast aan het luik */
 const bestFriend=()=>G&&G.duo&&capy(G.duo[0])||CAPYS[0];
 /* ---- Vastgelopen ---- */
@@ -1761,7 +1762,7 @@ function start(l,mode,idx){
  G={l,n,F,k,shape,name:l.name,C:pairCtx(n,reg,F,reg2,hid,!!l.o),rl:c&&c.rl||0,reg2,m:c&&reg2&&c.m||0,hearts:new Set(),NN,N,fl:c&&c.fl||0,reg,sol,hid,steam:!!l.m,mode,idx,pk,duo,fresh:!c,cells:reg.map(v=>v<0?4:0),hist:[],redo:[],hints:c?c.hints:0,mistakes:c?c.mistakes:0,time:c?c.time:0,combo:0,over:false,tut:null,A:new Set()};
  /* wie zit waar: van elk paar is het eerste vakje de ene gast en het maatje de andere */
  sol.forEach(x=>{const y=G.C.nb[x].find(q=>sol.includes(q));if(!(y<x))G.A.add(x)});
- if(l.gc)pairSeat(l.gc);G.init=G.cells.slice();if(c)G.cells=c.cells.slice();
+ if(l.gc)pairSeat(l.gc,l.ir??-1,l.ic??-1);G.init=G.cells.slice();if(c)G.cells=c.cells.slice();
  if(G.steam)G.cells.forEach((v,i)=>{if(v===2)pairLift(pairClear(i))});
  if(mode==="groei"){G.run=ri;G.stage=idx%10;if(GC){G.time=GC.time;G.mistakes=GC.mistakes;G.hints=GC.hints}}GC=null;
  if(!c&&mode==="level"&&!S.tut)kTutInit();

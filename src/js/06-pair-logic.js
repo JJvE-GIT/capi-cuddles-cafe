@@ -85,4 +85,5 @@ function pairLift(list){list.forEach(([x])=>{G.hid[x]=0});if(list.length)G.C=pai
 /* namen van de kleuren --r0.. en JAM */
 const CADJ=["red","yellow","green","blue","cream","purple","orange","mint","pink","brown","teal","lime"],CPRED=CADJ;
 /* Paren die al zitten als het bord begint: hun geblokkeerde cellen krijgen meteen een X. */
-function pairSeat(gc){gc.forEach(x=>{G.cells[x]=2});pairBlocked().forEach(x=>{if(G.cells[x]===0)G.cells[x]=1})}
+/* de blijvende paren zitten al; vakjes die daardoor dicht zijn krijgen een kruis, behalve in de nieuwe rij en kolom van een groeiend bad: die vul je zelf */
+function pairSeat(gc,ir=-1,ic=-1){gc.forEach(x=>{G.cells[x]=2});pairBlocked().forEach(x=>{const p=x%G.NN;if(G.cells[x]===0&&(p/G.n|0)!==ir&&p%G.n!==ic)G.cells[x]=1})}
