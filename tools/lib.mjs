@@ -191,7 +191,22 @@ export function tower(n, F) {
   for (let f = 0; f < F; f++) if (!otherSolution(n, 1, reg.slice(f * NN, f * NN + NN).map((v) => v - f * n), sols[f])) return null;
   return pack(n, F, reg, sol);
 }
-/* Growing Bath: een reeks baden; elk volgend bad krijgt een rij en een kolom erbij en een paar paren blijven zitten. */
+/* Growing Bath: een reeks baden. Elk volgend bad is het vorige bad, opgerekt met een rij en een kolom: de kleurvlakken
+   houden hun vorm (de nieuwe rij en kolom nemen de kleur van hun buurman over) en er komt precies één nieuw kleurvlak bij.
+   Een paar paren blijven zitten. */
+const STAY = 0.9; /* zoveel van het opgerekte vorige bad moet dezelfde kleur houden */
+function stretch(n, reg, ir, ic) {
+  const m = n + 1, L = new Int8Array(m * m), fr = ir ? (ir < n && rnd() < 0.5 ? ir : ir - 1) : 0, fc = ic ? (ic < n && rnd() < 0.5 ? ic : ic - 1) : 0;
+  for (let R = 0; R < m; R++) for (let C = 0; C < m; C++) { const r = R < ir ? R : R > ir ? R - 1 : fr, c = C < ic ? C : C > ic ? C - 1 : fc; L[R * m + C] = reg[r * n + c]; }
+  return L;
+}
+/* koppel elk oud kleurvlak aan een paar dat erin zit (beide capy's liefst); het paar dat overblijft wordt het nieuwe vlak */
+function matchPairs(colors, pairs, L) {
+  const fit = (p, a) => (L[p[0]] === a) + (L[p[1]] === a), own = new Map(), ofP = new Map();
+  const tryA = (a, seen, need) => { for (const i of shuf([...pairs.keys()])) { if (seen.has(i) || fit(pairs[i], a) < need) continue; seen.add(i); if (!ofP.has(i) || tryA(ofP.get(i), seen, need)) { ofP.set(i, a); own.set(a, i); return true; } } return false; };
+  for (const a of colors) if (!tryA(a, new Set(), 2) && !tryA(a, new Set(), 1)) return null;
+  return own;
+}
 export function growRun(sizes, hi) {
   for (;;) {
     let n = sizes[0]; const run = [];
@@ -200,16 +215,20 @@ export function growRun(sizes, hi) {
     let fail = false;
     for (const m of sizes.slice(1)) {
       let done = false;
-      for (let t = 0; t < 250 && !done; t++) {
+      for (let t = 0; t < 400 && !done; t++) {
         const ir = (rnd() * (n + 1)) | 0, ic = (rnd() * (n + 1)) | 0, mv = (x) => { const r = (x / n) | 0, c = x % n; return (r + (r >= ir ? 1 : 0)) * m + c + (c >= ic ? 1 : 0); };
         const adj = (x, y) => Math.abs(((x / m) | 0) - ((y / m) | 0)) <= 1 && Math.abs((x % m) - (y % m)) <= 1;
+        const L = stretch(n, reg, ir, ic), line = (x) => ((x / m) | 0) === ir || x % m === ic;
         const can = pairs.map((p, i) => [i, p.map(mv)]).filter(([, [x, y]]) => adj(x, y)), keep = shuf(can).slice(0, 2 + ((rnd() * 3) | 0)); if (keep.length < 2) continue;
         const gc = keep.flatMap(([, p]) => p), mask = new Uint8Array(m * m); for (let x = 0; x < m * m; x++) if (!gc.includes(x) && gc.some((y) => adj(x, y))) mask[x] = 1;
         const sol = placement(m, mask, { must: gc, cap: 20000 }); if (!sol) continue;
-        const np = new Array(m).fill(null), rest = []; for (const p of pairsOf(m, sol)) { const k = keep.find(([, q]) => q.includes(p[0])); if (k) np[k[0]] = p; else rest.push(p); }
-        shuf(rest).forEach((p) => { np[np.indexOf(null)] = p; });
-        const was = new Int8Array(m * m).fill(-1); reg.forEach((v, x) => { was[mv(x)] = v; }); const kept = new Set(keep.map(([i]) => i));
-        const nr = regions(m, new Uint8Array(m * m), np, (x, c) => (was[x] === c && kept.has(c) ? 12 : 1)); if (!nr || !makeUnique(m, 1, nr, sol, { given: gc })) continue;
+        const kept = new Set(keep.map(([i]) => i)), all = pairsOf(m, sol), free = all.filter((p) => !gc.includes(p[0]));
+        const own = matchPairs([...Array(n).keys()].filter((c) => !kept.has(c)), free, L); if (!own) continue;
+        const np = new Array(m).fill(null); keep.forEach(([i, q]) => { np[i] = all.find((p) => q.includes(p[0])); }); own.forEach((i, c) => { np[c] = free[i]; });
+        np[n] = free.find((_, i) => ![...own.values()].includes(i)); if (np.includes(undefined) || np.includes(null)) continue;
+        const nr = regions(m, new Uint8Array(m * m), np, (x, c) => (c === n ? (line(x) ? 4 : 0.4) : L[x] === c ? 40 : 0.3)); if (!nr || !makeUnique(m, 1, nr, sol, { given: gc })) continue;
+        let same = 0, big = 0; for (let x = 0; x < m * m; x++) { if (nr[x] === L[x]) same++; if (nr[x] === n) big++; }
+        if (same < STAY * m * m || big < 3) continue;
         const l = pack(m, 1, nr, sol, { gc: gc.sort((x, y) => x - y), ir, ic }); if (!rate(l, { maxTier: hi, maxWhat: 5 })) continue;
         run.push(l); n = m; pairs = np; reg = nr; done = true;
       }
